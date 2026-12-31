@@ -1,0 +1,28 @@
+# Secrets / local configuration
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Next.js / build output
+.next/
+out/
+build/
+dist/
+
+# TypeScript
+*.tsbuildinfo
+
+# Vercel
+.vercel
+
+# Logs
+*.log
+npm-debug.log*
+
+# macOS
+.DS_Store

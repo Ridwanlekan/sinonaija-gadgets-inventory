@@ -1,0 +1,52 @@
+# Sino Naija Gadgets — Development Status
+
+_Last updated: 2026-12-31_
+
+Unified summary of completed work and the remaining roadmap, combining earlier planning notes with the current codebase.
+
+## 1. Completed developments
+
+### Infrastructure
+- Supabase database schema (`supabase/schema.sql`): `profiles`, `receipts`, `receipt_items`, `products` tables.
+- Supabase authentication (email/password) and role model (`admin`, `business_manager`, `sales`) with Row Level Security policies.
+- Environment configuration (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+- Git repository, GitHub remote, and CI workflows: typecheck/build CI, CodeQL, gitleaks secret scan, dependency review, Dependabot, and `SECURITY.md`.
+
+### Application
+- Landing page and branded login screen.
+- Administrator/staff login and logout.
+- Authenticated dashboard showing recent receipts and summary cards (latest 8 receipts; paid-value card currently sums only those 8).
+- Receipt creation form with multiple product lines and customer details.
+- Automatic sequential receipt numbering in the format `SNG-YYYY-00001`.
+- Professional black-and-gold receipt design with company logo (`public/images/sinonaija-logo.jpg`) and embedded Noto Sans font (`public/fonts/`).
+- Naira currency and amount-in-words formatting.
+- PDF generation and download after saving (generated client-side).
+- Receipt history with search, filters and date ranges, including stats and status badges.
+- Historical receipt PDF downloads and expandable receipt details.
+
+### Operational
+- Initial Supabase project setup and admin account creation process documented in `README.md`.
+- Role assignment SQL for admin and business manager accounts.
+
+## 2. Pending developments
+
+Remaining roadmap, in recommended order:
+
+| Stage | Development | Key features |
+| --- | --- | --- |
+| 1 | Product catalogue & inventory | Add products, models, specifications, purchase costs, selling prices and stock quantities. |
+| 2 | Customer management | Customer profiles, contact details and purchase history. |
+| 3 | Sales & profit management | Calculate gross profit, expenses and net profit per transaction. |
+| 4 | Expense management | Track shipping, customs, logistics and operational expenses. |
+| 5 | Business reports | Daily, weekly and monthly sales, revenue and profitability reports. |
+| 6 | User management | Administrator and Business Manager access, permissions and account management (including an in-app staff invitation/admin screen). |
+| 7 | Audit trail | Track who creates receipts, changes records and performs important operations. |
+| 8 | Security testing | Test access restrictions, database security and separate admin/staff user accounts. |
+| 9 | Deployment | Publish the application online using Vercel (Pro/Enterprise for commercial use) and configure its production environment, including Supabase redirect URLs and a custom domain if desired. |
+
+### Additional gaps noted in the codebase
+- Receipt edit/voiding workflow.
+- WhatsApp/receipt sharing.
+- Customer directory.
+- Analytics.
+- Review RLS policies with separate admin and staff accounts before live customer data.
