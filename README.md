@@ -73,4 +73,4 @@ Open http://localhost:3000.
 - PDF is generated in the user's browser after database save.
 - The app uses the public/anon Supabase key with Row Level Security. Review policies and test with separate admin and staff accounts before using with live customer data.
 - Add a proper staff invitation/admin screen and stricter role-specific permissions before wider rollout.
-- The logo artwork is not embedded yet. Add the approved logo asset to `public/` and update the brand header/receipt renderer when supplied.
+- The logo is at `public/images/sinonaija-logo.jpg` and the receipt font at `public/fonts/`. Replace these files to update branding.
