@@ -28,14 +28,14 @@ already given; reports from automated scanners with no demonstrated impact.
 
 This repository runs, on every pull request and on `main`:
 
-- **CodeQL** — static analysis for JavaScript/TypeScript (`.github/workflows/codeql.yml`).
+- **CI** — typecheck and production build (`.github/workflows/ci.yml`).
 - **gitleaks** — secret scanning over the full history (`.github/workflows/secret-scan.yml`).
-- **Dependency review** — blocks PRs that introduce high-severity vulnerable dependencies (`.github/workflows/dependency-review.yml`).
 - **Dependabot** — weekly npm and GitHub Actions update PRs (`.github/dependabot.yml`).
 
 Never commit Supabase keys or other secrets. Only `NEXT_PUBLIC_` variables belong
 in the browser bundle; keep the service-role key out of the repo and out of
 `NEXT_PUBLIC_` variables.
 
-GitHub's native secret scanning with push protection and private vulnerability
-reporting should also be enabled in the repository settings.
+CodeQL and dependency review are not enabled because this is a private
+repository without GitHub Advanced Security. They can be re-enabled from
+`.github/workflows/` if the repository becomes public or GHAS is added.
