@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { usePathname } from 'next/navigation';
+import { useInventoryUser } from '@/lib/useInventoryUser';
 
 const links = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -13,20 +12,8 @@ const links = [
 ];
 
 export default function AppHeader() {
-  const router = useRouter();
   const pathname = usePathname();
-  const [email, setEmail] = useState('');
-
-  useEffect(() => {
-    supabase?.auth.getUser().then(({ data }) => {
-      setEmail(data.user?.email ?? '');
-    });
-  }, []);
-
-  async function logout() {
-    await supabase?.auth.signOut();
-    router.push('/login');
-  }
+  const { email, logout } = useInventoryUser();
 
   return (
     <header className="bg-stone-950 text-white px-4 sm:px-6 py-4">
@@ -67,7 +54,7 @@ export default function AppHeader() {
             {email}
           </span>
           <button
-            onClick={logout}
+            onClick={() => void logout()}
             className="text-sm border border-stone-600 rounded-lg px-3 py-2"
           >
             Sign out

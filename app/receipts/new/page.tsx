@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { getSessionUser } from '@/lib/session';
 import { receiptPdfFilename, type InventoryItem } from '@/lib/inventory';
 import { jsPDF, GState } from 'jspdf';
 
@@ -194,9 +195,7 @@ export default function NewReceipt() {
         return;
       }
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getSessionUser();
 
       if (!user) {
         router.replace('/login');
@@ -309,9 +308,7 @@ export default function NewReceipt() {
       await loadFont(doc);
       const logo = await loadLogo();
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getSessionUser();
 
       if (!user) {
         router.push('/login');

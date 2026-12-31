@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import * as XLSX from 'xlsx';
+import readExcelFile from 'read-excel-file/browser';
 import AppHeader from '@/components/AppHeader';
 import {
   analyzeWorkbook,
@@ -130,9 +130,8 @@ export default function ImportInventoryPage() {
     setSelected(new Set());
 
     try {
-      const buffer = await file.arrayBuffer();
-      const workbook = XLSX.read(buffer, { type: 'array' });
-      const parsed = analyzeWorkbook(workbook);
+      const sheets = await readExcelFile(file);
+      const parsed = analyzeWorkbook(sheets);
       setSheets(parsed);
       setSelected(
         new Set(parsed.filter((sheet) => sheet.supported).map((s) => s.name))

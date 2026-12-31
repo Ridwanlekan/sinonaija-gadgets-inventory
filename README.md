@@ -11,19 +11,20 @@ A Next.js + Supabase inventory management platform for Sino Naija Gadgets coveri
 - Database-generated receipt IDs in the format `SNG-YYYY-00001`
 - Professional black-and-gold PDF receipt design with logo and amount-in-words
 - Receipt history with search, filters, date ranges and historical PDF downloads
+- Product catalogue, one-record-per-unit inventory, bulk entry and legacy Excel import
 - Supabase Row Level Security policies and starter role model (`admin`, `business_manager`, `sales`)
-- CI (typecheck + build), secret scanning, CodeQL, dependency review and Dependabot
+- Ordered SQL migrations, ESLint, Vitest unit tests, CI (workflow lint, ESLint, typecheck, tests, build), secret scanning, CodeQL, dependency review and Dependabot
 
 See [`DEVELOPMENT_STATUS.md`](./DEVELOPMENT_STATUS.md) for completed work and the pending roadmap.
 
 ## Requirements
-- Node.js 20.9 or newer
+- Node.js 22 or newer
 - A Supabase account/project
 - A Vercel account. Important: Vercel Hobby is restricted to personal/non-commercial use. Because this is an internal business application for Sino Naija Gadgets, Vercel requires Pro or Enterprise for production commercial use. The `*.vercel.app` address itself does not require buying a custom domain.
 
 ## 1. Create Supabase project
 1. Create a project at https://supabase.com.
-2. Open **SQL Editor** and run the complete contents of `supabase/schema.sql`.
+2. Apply the database schema: run the complete contents of `supabase/schema.sql` in **SQL Editor**, or use `supabase db push` with `supabase/migrations/`. See [`doc/migrations.md`](./doc/migrations.md).
 3. Open **Project Settings → API** and copy the Project URL and anon/public key.
 4. In **Authentication → Providers**, ensure Email is enabled. For initial setup, create users from the Supabase dashboard rather than enabling public sign-up.
 
@@ -69,9 +70,16 @@ Open http://localhost:3000.
 Useful scripts:
 
 ```bash
-npm run lint   # TypeScript typecheck
-npm run build  # production build
+npm run lint       # ESLint
+npm run typecheck  # TypeScript typecheck
+npm test           # Vitest unit tests
+npm run build      # production build
 ```
+
+## Operations & deployment
+- [`doc/migrations.md`](./doc/migrations.md) — applying and adding database migrations
+- [`doc/deployment.md`](./doc/deployment.md) — environment variables, Vercel and Docker deployment
+- [`doc/runbook.md`](./doc/runbook.md) — daily checks, importing stock, selling units and troubleshooting
 
 ## 5. Deploy to Vercel
 1. Push this project to the GitHub repository.
@@ -81,7 +89,7 @@ npm run build  # production build
 5. In Supabase **Authentication → URL Configuration**, set the Site URL to the deployed Vercel URL and add the same URL (and `http://localhost:3000/**` for local development) to Redirect URLs.
 
 ## Current MVP limitations / next build items
-- Receipt form and dashboard are implemented; product catalogue management, customer management, profitability, expenses and reporting are next (see `DEVELOPMENT_STATUS.md`).
+- Product catalogue, inventory management and Excel import are implemented; customer management, profitability, expenses and reporting are next (see `DEVELOPMENT_STATUS.md`).
 - Dashboard currently displays the latest eight receipts; its paid-value card sums only those eight.
 - PDF is generated in the user's browser after database save.
 - The app uses the public/anon Supabase key with Row Level Security. Review policies and test with separate admin and staff accounts before using with live customer data.

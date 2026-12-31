@@ -5,7 +5,9 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { getSessionUser } from '@/lib/session';
 import { receiptPdfFilename } from '@/lib/inventory';
+import AppHeader from '@/components/AppHeader';
 import { jsPDF, GState } from 'jspdf';
 
 
@@ -164,9 +166,7 @@ export default function ReceiptHistory() {
     setLoading(true);
     setError('');
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getSessionUser();
 
     if (!user) {
       router.replace('/login');
@@ -279,11 +279,6 @@ export default function ReceiptHistory() {
     setItemsLoading(false);
   }
 
-  async function logout() {
-    await supabase?.auth.signOut();
-    router.push('/login');
-  }
-
   function clearFilters() {
     setSearch('');
     setStatusFilter('all');
@@ -326,7 +321,6 @@ export default function ReceiptHistory() {
         `NGN ${Number(value || 0).toLocaleString('en-NG')}`;
 
       const pageWidth = 210;
-      const pageHeight = 297;
       const margin = 16;
       const right = pageWidth - margin;
 
@@ -522,9 +516,12 @@ export default function ReceiptHistory() {
 
       doc.save(receiptPdfFilename(receipt.customer_name, receipt.receipt_no));
 
-    } catch (error: any) {
-      console.error('Receipt PDF error:', error);
-      alert(error.message || 'Unable to generate receipt PDF.');
+    } catch (error: unknown) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to generate receipt PDF.'
+      );
     } finally {
       setDownloadingId(null);
     }
@@ -532,41 +529,7 @@ export default function ReceiptHistory() {
 
   return (
     <main className="min-h-screen bg-stone-50">
-      <header className="bg-stone-950 text-white px-6 py-5">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div>
-            <div className="text-xs uppercase tracking-[.2em] text-amber-400">
-              Sino Naija Gadgets
-            </div>
-            <div className="font-bold text-lg">
-              Sales workspace
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="text-sm text-stone-300 hover:text-white"
-            >
-              Dashboard
-            </Link>
-
-            <Link
-              href="/inventory"
-              className="text-sm text-stone-300 hover:text-white"
-            >
-              Inventory
-            </Link>
-
-            <button
-              onClick={logout}
-              className="text-sm border border-stone-600 rounded-lg px-3 py-2"
-            >
-              Sign out
-            </button>
-          </div>
-        </div>
-      </header>
+      <AppHeader />
 
       <div className="max-w-7xl mx-auto p-5 md:p-8">
         <div className="flex flex-wrap justify-between items-end gap-4 mb-7">

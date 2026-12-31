@@ -1,0 +1,26 @@
+# Operations runbook
+
+## Daily checks
+- Sign in and confirm `/dashboard` loads recent receipts.
+- Confirm `/inventory` shows expected stock counts and statuses.
+- Confirm PDF download from `/receipts/history` uses `<buyer-name>-<receipt-number>.pdf`.
+
+## Importing legacy stock
+1. Go to `/inventory/import` as an `admin` or `business_manager`.
+2. Upload the `.xlsx` workbook, review the sheet selection and preview.
+3. Duplicates are merged by serial/IMEI (`sold` wins); existing units are skipped by `import_key`.
+4. Verify counts on `/inventory` and `/inventory/catalogue` after import.
+
+## Selling a unit
+1. On `/receipts/new`, pick an available inventory unit.
+2. The unit price pre-fills from `actual_selling_price_naira` (or the quoted `selling_price_naira`) — edit it to the negotiated price.
+3. Save the receipt; the unit is marked `sold`, linked to the receipt and its `actual_selling_price_naira` is set to the receipt line price.
+
+## Common issues
+- **`permission denied for table ...`**: re-run `supabase/schema.sql` (or `supabase db push`) so the `authenticated` grants are present.
+- **Edit does not persist**: confirm your profile role is `admin` or `business_manager` (`select email, role from auth.users join profiles on profiles.id = auth.users.id;`) and that the `inventory managers manage inventory items` policy exists.
+- **Serial already exists**: serial numbers are unique case-insensitively; edit or remove the conflicting unit.
+- **PDF font/logo missing**: confirm `public/fonts/NotoSans.ttf` and `public/images/sinonaija-logo.jpg` exist in the deployment.
+
+## Backups
+Supabase manages database backups on hosted plans. Before destructive SQL, export the affected tables or use a Supabase branch database first.

@@ -33,6 +33,9 @@ Unified summary of completed work and the remaining roadmap, combining earlier p
 ### Operational
 - Initial Supabase project setup and admin account creation process documented in `README.md`.
 - Role assignment SQL for admin and business manager accounts.
+- Ordered database migrations (`supabase/migrations/`) plus `supabase/config.toml`, with `supabase/schema.sql` kept as the full SQL Editor reference; documented in `doc/migrations.md`.
+- ESLint, Vitest unit tests (including legacy workbook import tests), centralised session helpers (`lib/session.ts`), Docker/compose build and operational docs in `doc/`; CI runs workflow lint, ESLint, typecheck, tests and build.
+- Replaced `xlsx` and upgraded `jspdf` to resolve known dependency advisories.
 
 ## 2. Pending developments
 

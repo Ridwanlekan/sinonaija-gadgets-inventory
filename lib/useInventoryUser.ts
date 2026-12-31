@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from './supabase';
+import { getSessionUser, signOut } from './session';
 
 export function useInventoryUser() {
   const router = useRouter();
   const [user, setUser] = useState({
     loading: true,
     userId: '',
+    email: '',
     role: '',
     fullName: '',
     canManage: false,
@@ -21,9 +23,7 @@ export function useInventoryUser() {
         return;
       }
 
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser();
+      const authUser = await getSessionUser();
 
       if (!authUser) {
         router.replace('/login');
@@ -41,6 +41,7 @@ export function useInventoryUser() {
       setUser({
         loading: false,
         userId: authUser.id,
+        email: authUser.email ?? '',
         role,
         fullName: profile?.full_name || authUser.email || '',
         canManage: role === 'admin' || role === 'business_manager',
@@ -48,5 +49,10 @@ export function useInventoryUser() {
     })();
   }, [router]);
 
-  return user;
+  async function logout() {
+    await signOut();
+    router.push('/login');
+  }
+
+  return { ...user, logout };
 }

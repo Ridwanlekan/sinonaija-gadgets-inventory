@@ -1,4 +1,9 @@
-import * as XLSX from 'xlsx';
+export type ExcelCell = string | number | boolean | Date | null | undefined;
+
+export type ExcelSheetData = {
+  sheet: string;
+  data: ExcelCell[][];
+};
 
 export type ParsedInventoryRow = {
   sheet: string;
@@ -62,6 +67,14 @@ const parseNumber = (value: unknown): number | null => {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+const excelSerialToDate = (serial: number): Date | null => {
+  if (!Number.isFinite(serial) || serial <= 0 || serial > 80000) return null;
+  const days = Math.floor(serial) - 25569;
+  const ms = days * 86400 * 1000 + Math.round((serial % 1) * 86400 * 1000);
+  const date = new Date(Date.UTC(1970, 0, 1) + ms);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
 const parseDate = (value: unknown): string | null => {
   if (value === null || value === undefined || value === '') return null;
 
@@ -72,9 +85,11 @@ const parseDate = (value: unknown): string | null => {
   }
 
   if (typeof value === 'number' && Number.isFinite(value)) {
-    const date = XLSX.SSF.parse_date_code(value);
+    const date = excelSerialToDate(value);
     if (date) {
-      return `${date.y}-${pad(date.m)}-${pad(date.d)}`;
+      return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(
+        date.getUTCDate()
+      )}`;
     }
   }
 
@@ -190,18 +205,9 @@ const guessCategory = (text: string): string => {
 };
 
 export function parseSheet(
-  workbook: XLSX.WorkBook,
-  sheetName: string
+  sheetName: string,
+  matrix: ExcelCell[][]
 ): ParsedSheet {
-  const sheet = workbook.Sheets[sheetName];
-  if (!sheet) return { name: sheetName, supported: false, rows: [] };
-
-  const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-    header: 1,
-    defval: null,
-    blankrows: false,
-  });
-
   if (!matrix.length) {
     return { name: sheetName, supported: false, rows: [] };
   }
@@ -316,8 +322,8 @@ export function parseSheet(
   return { name: sheetName, supported: true, rows };
 }
 
-export function analyzeWorkbook(workbook: XLSX.WorkBook): ParsedSheet[] {
-  return workbook.SheetNames.map((name) => parseSheet(workbook, name));
+export function analyzeWorkbook(sheets: ExcelSheetData[]): ParsedSheet[] {
+  return sheets.map(({ sheet, data }) => parseSheet(sheet, data));
 }
 
 function completeness(row: ParsedInventoryRow) {

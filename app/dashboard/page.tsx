@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AppHeader from '@/components/AppHeader';
 import { supabase } from '@/lib/supabase';
+import { getSessionUser } from '@/lib/session';
 
 type Receipt = {
   id: string;
@@ -36,9 +37,7 @@ export default function Dashboard() {
         return;
       }
 
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getSessionUser();
 
       if (!user) {
         router.replace('/login');
