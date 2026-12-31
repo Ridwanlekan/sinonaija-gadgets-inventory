@@ -5,6 +5,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { receiptPdfFilename } from '@/lib/inventory';
 import { jsPDF, GState } from 'jspdf';
 
 
@@ -519,7 +520,7 @@ export default function ReceiptHistory() {
         addFooter(page, totalPages);
       }
 
-      doc.save(`${receipt.receipt_no}.pdf`);
+      doc.save(receiptPdfFilename(receipt.customer_name, receipt.receipt_no));
 
     } catch (error: any) {
       console.error('Receipt PDF error:', error);
@@ -548,6 +549,13 @@ export default function ReceiptHistory() {
               className="text-sm text-stone-300 hover:text-white"
             >
               Dashboard
+            </Link>
+
+            <Link
+              href="/inventory"
+              className="text-sm text-stone-300 hover:text-white"
+            >
+              Inventory
             </Link>
 
             <button

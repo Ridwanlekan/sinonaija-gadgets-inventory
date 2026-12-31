@@ -23,6 +23,12 @@ Unified summary of completed work and the remaining roadmap, combining earlier p
 - PDF generation and download after saving (generated client-side).
 - Receipt history with search, filters and date ranges, including stats and status badges.
 - Historical receipt PDF downloads and expandable receipt details.
+- Product catalogue & inventory management (`/inventory`, `/inventory/new`, `/inventory/[id]`, `/inventory/catalogue`, `/inventory/import`):
+  - Product model catalogue with brand, model, category, default specs, cost and selling prices.
+  - One-record-per-unit inventory with automatic `SNG-INV-00001` numbering, serial/IMEI tracking, specs, accessories, landed costs, stock statuses (`in_stock`, `reserved`, `sold`, `returned`, `damaged`), sold details and automatic total cost/profit calculation.
+  - Single-unit and bulk stock entry, manual "mark sold", and inventory-manager access for admins/business managers (read access for sales staff).
+  - Excel import for the legacy `gadget_inventory_admin.xlsx` workbook with sheet selection, header matching, duplicate merging by serial/IMEI, existing-record skipping, automatic batch and catalogue product creation.
+  - Inventory selection in receipt creation pre-fills line items and marks linked units sold when the receipt is saved.
 
 ### Operational
 - Initial Supabase project setup and admin account creation process documented in `README.md`.
@@ -34,7 +40,7 @@ Remaining roadmap, in recommended order:
 
 | Stage | Development | Key features |
 | --- | --- | --- |
-| 1 | Product catalogue & inventory | Add products, models, specifications, purchase costs, selling prices and stock quantities. |
+| 1 | Product catalogue & inventory | Completed — see section 1. |
 | 2 | Customer management | Customer profiles, contact details and purchase history. |
 | 3 | Sales & profit management | Calculate gross profit, expenses and net profit per transaction. |
 | 4 | Expense management | Track shipping, customs, logistics and operational expenses. |

@@ -4,13 +4,31 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { receiptPdfFilename, type InventoryItem } from '@/lib/inventory';
 import { jsPDF, GState } from 'jspdf';
 
 type Item = {
+  inventory_item_id: string | null;
   description: string;
   quantity: number;
   unit_price: number;
 };
+
+function inventoryItemDescription(item: InventoryItem) {
+  const specs = [
+    item.color,
+    item.storage_gb ? `${item.storage_gb} GB` : null,
+    item.ram_gb ? `${item.ram_gb} GB RAM` : null,
+    item.condition,
+    item.sim_type,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const serial = item.serial_number ? ` — S/N ${item.serial_number}` : '';
+
+  return `${item.product_name}${specs ? ` (${specs})` : ''}${serial}`;
+}
 
 const money = (n: number) =>
   `₦${Number(n).toLocaleString('en-NG', {
@@ -162,9 +180,10 @@ export default function NewReceipt() {
   const [notes, setNotes] = useState('');
 
   const [items, setItems] = useState<Item[]>([
-    { description: '', quantity: 1, unit_price: 0 },
+    { inventory_item_id: null, description: '', quantity: 1, unit_price: 0 },
   ]);
 
+  const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -184,6 +203,13 @@ export default function NewReceipt() {
         return;
       }
 
+      const { data: inventoryData } = await supabase
+        .from('inventory_items')
+        .select('*')
+        .in('status', ['in_stock', 'reserved'])
+        .order('product_name', { ascending: true });
+
+      setInventory((inventoryData ?? []) as InventoryItem[]);
       setReady(true);
     })();
   }, [router]);
@@ -195,6 +221,32 @@ export default function NewReceipt() {
         (Number(item.unit_price) || 0),
     0
   );
+
+  function selectInventoryUnit(index: number, inventoryId: string) {
+    const unit = inventory.find((item) => item.id === inventoryId) || null;
+
+    setItems((old) =>
+      old.map((item, i) => {
+        if (i !== index) return item;
+
+        if (!unit) {
+          return { ...item, inventory_item_id: null };
+        }
+
+        return {
+          ...item,
+          inventory_item_id: unit.id,
+          description: inventoryItemDescription(unit),
+          quantity: 1,
+          unit_price: Number(
+            unit.actual_selling_price_naira ??
+              unit.selling_price_naira ??
+              0
+          ),
+        };
+      })
+    );
+  }
 
   function update(
     index: number,
@@ -304,6 +356,29 @@ export default function NewReceipt() {
           'Receipt was saved, but its item lines could not be saved: ' +
             itemError.message
         );
+      }
+
+      // Mark linked inventory units as sold.
+      const linkedUnits = items.filter((item) => item.inventory_item_id);
+
+      if (linkedUnits.length > 0) {
+        const { error: inventoryError } = await supabase.rpc(
+          'record_inventory_sale',
+          {
+            p_receipt_id: receipt.id,
+            p_items: linkedUnits.map((item) => ({
+              inventory_item_id: item.inventory_item_id,
+              unit_price: item.unit_price,
+            })),
+          }
+        );
+
+        if (inventoryError) {
+          throw new Error(
+            'Receipt was saved, but linked inventory could not be updated: ' +
+              inventoryError.message
+          );
+        }
       }
 
       // PDF styling.
@@ -684,7 +759,7 @@ export default function NewReceipt() {
       }
 
       // Download PDF.
-      doc.save(`${receipt.receipt_no}.pdf`);
+      doc.save(receiptPdfFilename(customer.trim(), receipt.receipt_no));
 
       router.push('/dashboard');
     } catch (err) {
@@ -776,7 +851,12 @@ export default function NewReceipt() {
                 onClick={() =>
                   setItems((v) => [
                     ...v,
-                    { description: '', quantity: 1, unit_price: 0 },
+                    {
+                      inventory_item_id: null,
+                      description: '',
+                      quantity: 1,
+                      unit_price: 0,
+                    },
                   ])
                 }
                 className="text-sm text-amber-700 font-bold"
@@ -785,58 +865,106 @@ export default function NewReceipt() {
               </button>
             </div>
 
+            <p className="text-xs text-stone-500 mb-3">
+              Pick an available stock unit to auto-fill the item and mark it
+              sold when this receipt is saved. The receipt uses the negotiated
+              actual selling price; you can still edit it before saving. You can
+              also enter an item manually.
+            </p>
+
             {items.map((item, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-12 gap-2 mb-3"
-              >
-                <input
-                  aria-label="Description"
-                  value={item.description}
-                  onChange={(e) =>
-                    update(i, 'description', e.target.value)
-                  }
-                  placeholder="Product / description"
-                  className="input col-span-12 sm:col-span-6"
-                />
-
-                <input
-                  aria-label="Quantity"
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={item.quantity}
-                  onChange={(e) =>
-                    update(i, 'quantity', e.target.value)
-                  }
-                  className="input col-span-4 sm:col-span-2"
-                />
-
-                <input
-                  aria-label="Unit price"
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={item.unit_price}
-                  onChange={(e) =>
-                    update(i, 'unit_price', e.target.value)
-                  }
-                  placeholder="Unit price ₦"
-                  className="input col-span-6 sm:col-span-3"
-                />
-
-                <button
-                  type="button"
-                  disabled={items.length === 1}
-                  onClick={() =>
-                    setItems((v) =>
-                      v.filter((_, n) => n !== i)
-                    )
-                  }
-                  className="col-span-2 sm:col-span-1 text-stone-400 hover:text-red-600"
+              <div key={i} className="mb-4">
+                <select
+                  aria-label="Link inventory unit"
+                  value={item.inventory_item_id ?? ''}
+                  onChange={(e) => selectInventoryUnit(i, e.target.value)}
+                  className="input mb-2"
                 >
-                  ✕
-                </button>
+                  <option value="">
+                    Sell from inventory (optional) — select available unit
+                  </option>
+                  {inventory
+                    .filter(
+                      (unit) =>
+                        unit.id === item.inventory_item_id ||
+                        !items.some(
+                          (other, index) =>
+                            index !== i &&
+                            other.inventory_item_id === unit.id
+                        )
+                    )
+                    .map((unit) => (
+                      <option key={unit.id} value={unit.id}>
+                        {unit.item_code} — {unit.product_name}
+                        {unit.serial_number ? ` — ${unit.serial_number}` : ''}{' '}
+                        —{' '}
+                        {money(
+                          Number(
+                            unit.actual_selling_price_naira ??
+                              unit.selling_price_naira ??
+                              0
+                          )
+                        )}
+                        {unit.actual_selling_price_naira != null &&
+                        unit.selling_price_naira != null &&
+                        Number(unit.actual_selling_price_naira) !==
+                          Number(unit.selling_price_naira)
+                          ? ` (quoted ${money(Number(unit.selling_price_naira))})`
+                          : ''}
+                      </option>
+                    ))}
+                </select>
+
+                <div className="grid grid-cols-12 gap-2">
+                  <input
+                    aria-label="Description"
+                    value={item.description}
+                    onChange={(e) =>
+                      update(i, 'description', e.target.value)
+                    }
+                    placeholder="Product / description"
+                    className="input col-span-12 sm:col-span-6"
+                  />
+
+                  <input
+                    aria-label="Quantity"
+                    type="number"
+                    min="1"
+                    step="1"
+                    disabled={Boolean(item.inventory_item_id)}
+                    value={item.quantity}
+                    onChange={(e) =>
+                      update(i, 'quantity', e.target.value)
+                    }
+                    className="input col-span-4 sm:col-span-2 disabled:bg-stone-100"
+                  />
+
+                  <input
+                    aria-label="Unit price"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={item.unit_price}
+                    onChange={(e) =>
+                      update(i, 'unit_price', e.target.value)
+                    }
+                    placeholder="Unit price ₦"
+                    className="input col-span-6 sm:col-span-3"
+                  />
+
+                  <button
+                    type="button"
+                    disabled={items.length === 1}
+                    onClick={() =>
+                      setItems((v) =>
+                        v.filter((_, n) => n !== i)
+                      )
+                    }
+                    className="col-span-2 sm:col-span-1 text-stone-400 hover:text-red-600"
+                  >
+                    ✕
+                  </button>
+                </div>
               </div>
             ))}
           </div>
