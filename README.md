@@ -1,8 +1,8 @@
-# Sino Naija Gadgets — Sales & Receipts
+# Sino Naija Gadgets — Inventory Management & Digital Receipts
 
-A Next.js + Supabase business application for Sino Naija Gadgets covering secure staff login, receipt creation, sequential receipt numbering, a sales dashboard, download history and PDF receipts. The roadmap extends it into product inventory, customer management, expenses, profitability reports and user administration.
+A Next.js + Supabase inventory management platform for Sino Naija Gadgets covering products and stock, customers, sales and profitability, expenses, business reports, secure staff login, receipt creation, sequential receipt numbering, a sales dashboard, download history and PDF receipts.
 
-**Repository:** https://github.com/Ridwanlekan/sinonaija-gadgets-sales-receipts
+**Repository:** https://github.com/Ridwanlekan/sinonaija-gadgets-inventory
 
 ## Included
 - Branded landing page and login screen

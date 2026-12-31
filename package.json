@@ -1,5 +1,5 @@
 {
-  "name": "sinonaija-gadgets-sales-receipts",
+  "name": "sinonaija-gadgets-inventory",
   "version": "1.0.0",
   "private": true,
   "scripts": {"dev": "next dev", "build": "next build", "start": "next start", "lint": "tsc --noEmit"},

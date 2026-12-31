@@ -10,7 +10,7 @@ Unified summary of completed work and the remaining roadmap, combining earlier p
 - Supabase database schema (`supabase/schema.sql`): `profiles`, `receipts`, `receipt_items`, `products` tables.
 - Supabase authentication (email/password) and role model (`admin`, `business_manager`, `sales`) with Row Level Security policies.
 - Environment configuration (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
-- Public GitHub repository (`Ridwanlekan/sinonaija-gadgets-sales-receipts`) and CI workflows: typecheck/build CI, CodeQL, gitleaks secret scan, dependency review, Dependabot, and `SECURITY.md`.
+- Public GitHub repository (`Ridwanlekan/sinonaija-gadgets-inventory`) and CI workflows: typecheck/build CI, CodeQL, gitleaks secret scan, dependency review, Dependabot, and `SECURITY.md`.
 
 ### Application
 - Landing page and branded login screen.
