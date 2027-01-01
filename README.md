@@ -13,6 +13,7 @@ A Next.js + Supabase inventory management platform for Sino Naija Gadgets coveri
 - Receipt history with search, filters, date ranges and historical PDF downloads
 - Product catalogue, one-record-per-unit inventory, bulk entry and legacy Excel import
 - Customer directory, contact details, receipt linkage and purchase history
+- Sales & profit report (`/sales`) with gross profit, margin, filters and CSV export (manager-only)
 - Supabase Row Level Security policies and starter role model (`admin`, `business_manager`, `sales`)
 - Ordered SQL migrations, ESLint, Vitest unit tests, CI (workflow lint, ESLint, typecheck, tests, build), secret scanning, CodeQL, dependency review and Dependabot
 
@@ -90,7 +91,7 @@ npm run build      # production build
 5. In Supabase **Authentication → URL Configuration**, set the Site URL to the deployed Vercel URL and add the same URL (and `http://localhost:3000/**` for local development) to Redirect URLs.
 
 ## Current MVP limitations / next build items
-- Product catalogue, inventory management, Excel import and customer management are implemented; profitability, expenses and reporting are next (see `DEVELOPMENT_STATUS.md`).
+- Product catalogue, inventory management, Excel import, customer management and gross-profit reporting are implemented; expense tracking and net profit are next (see `DEVELOPMENT_STATUS.md`).
 - Dashboard currently displays the latest eight receipts; its paid-value card sums only those eight.
 - PDF is generated in the user's browser after database save.
 - The app uses the public/anon Supabase key with Row Level Security. Review policies and test with separate admin and staff accounts before using with live customer data.

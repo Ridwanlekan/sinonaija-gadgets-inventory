@@ -17,6 +17,12 @@
 3. Open `/customers/[id]` to edit contact details and review purchase history (legacy receipts match by phone or exact name).
 4. Receipts keep their original `customer_name` snapshot, so deleting or renaming a customer never alters past receipts.
 
+## Reviewing sales & profit
+1. Sign in as an `admin` or `business_manager` and open `/sales`.
+2. Review revenue, landed cost of goods sold, gross profit and margin for the filtered receipts; export the view with **Export CSV**.
+3. If a receipt shows an amber **Cost coverage** badge or a banner about uncosted lines, link the sold inventory units on `/receipts/new` so landed costs are included.
+4. Net profit after expenses will be added with expense tracking in Stage 4.
+
 ## Selling a unit
 1. On `/receipts/new`, pick an available inventory unit.
 2. The unit price pre-fills from `actual_selling_price_naira` (or the quoted `selling_price_naira`) — edit it to the negotiated price.
