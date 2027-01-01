@@ -13,8 +13,10 @@ supabase db push
 ### Supabase SQL Editor
 Paste the entire `supabase/schema.sql` and click **Run**. It is idempotent (uses `if not exists`, `create or replace`, and `drop policy if exists` before recreating policies), so re-running it preserves existing data.
 
+Current migrations: `0001_initial_schema.sql` (baseline, catalogue & inventory), `0002_customer_management.sql` (customers table and `receipts.customer_id`).
+
 ## Adding a new change
-1. Create the next numbered file, e.g. `supabase/migrations/0002_add_customer_table.sql`.
+1. Create the next numbered file, e.g. `supabase/migrations/0003_add_expenses_table.sql`.
 2. Append the same SQL to `supabase/schema.sql` so SQL Editor users stay in sync.
 3. Test locally with `supabase db reset` (or against a branch database) before pushing.
 4. Run `npm run typecheck && npm test && npm run build`.

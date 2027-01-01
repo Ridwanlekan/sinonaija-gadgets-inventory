@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { getSessionUser } from '@/lib/session';
 import { receiptPdfFilename, type InventoryItem } from '@/lib/inventory';
+import type { Customer } from '@/lib/customers';
 import { jsPDF, GState } from 'jspdf';
 
 type Item = {
@@ -174,8 +175,10 @@ export default function NewReceipt() {
   const router = useRouter();
 
   const [ready, setReady] = useState(false);
+  const [customerId, setCustomerId] = useState('');
   const [customer, setCustomer] = useState('');
   const [phone, setPhone] = useState('');
+  const [saveAsCustomer, setSaveAsCustomer] = useState(false);
   const [method, setMethod] = useState('Bank transfer');
   const [status, setStatus] = useState('paid');
   const [notes, setNotes] = useState('');
@@ -185,6 +188,7 @@ export default function NewReceipt() {
   ]);
 
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -202,13 +206,17 @@ export default function NewReceipt() {
         return;
       }
 
-      const { data: inventoryData } = await supabase
-        .from('inventory_items')
-        .select('*')
-        .in('status', ['in_stock', 'reserved'])
-        .order('product_name', { ascending: true });
+      const [inventoryResult, customersResult] = await Promise.all([
+        supabase
+          .from('inventory_items')
+          .select('*')
+          .in('status', ['in_stock', 'reserved'])
+          .order('product_name', { ascending: true }),
+        supabase.from('customers').select('*').order('full_name'),
+      ]);
 
-      setInventory((inventoryData ?? []) as InventoryItem[]);
+      setInventory((inventoryResult.data ?? []) as InventoryItem[]);
+      setCustomers((customersResult.data ?? []) as Customer[]);
       setReady(true);
     })();
   }, [router]);
@@ -265,6 +273,14 @@ export default function NewReceipt() {
     );
   }
 
+  function selectCustomer(id: string) {
+    setCustomerId(id);
+    const found = customers.find((c) => c.id === id);
+    setCustomer(found?.full_name ?? '');
+    setPhone(found?.phone ?? '');
+    setSaveAsCustomer(false);
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setError('');
@@ -315,11 +331,34 @@ export default function NewReceipt() {
         return;
       }
 
+      let linkedCustomerId = customerId || null;
+
+      if (saveAsCustomer && !linkedCustomerId && customer.trim()) {
+        const { data: newCustomer, error: customerError } = await supabase
+          .from('customers')
+          .insert({
+            full_name: customer.trim(),
+            phone: phone.trim() || null,
+            created_by: user.id,
+          })
+          .select('id')
+          .maybeSingle();
+
+        if (customerError) throw new Error(customerError.message);
+        if (!newCustomer) {
+          throw new Error(
+            'Could not save the customer. Check your role permissions and RLS policies.'
+          );
+        }
+        linkedCustomerId = newCustomer.id;
+      }
+
       // Save receipt in Supabase.
       const { data: receipt, error: receiptError } =
         await supabase
           .from('receipts')
           .insert({
+            customer_id: linkedCustomerId,
             customer_name: customer.trim(),
             customer_phone: phone.trim() || null,
             payment_method: method,
@@ -794,11 +833,30 @@ export default function NewReceipt() {
           className="bg-white border border-stone-200 rounded-2xl p-5 md:p-7 space-y-6"
         >
           <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Saved customer (optional)">
+              <select
+                value={customerId}
+                onChange={(e) => selectCustomer(e.target.value)}
+                className="input"
+              >
+                <option value="">Enter a new buyer</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.full_name}
+                    {c.phone ? ` — ${c.phone}` : ''}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
             <Field label="Customer name">
               <input
                 required
                 value={customer}
-                onChange={(e) => setCustomer(e.target.value)}
+                onChange={(e) => {
+                  setCustomer(e.target.value);
+                  if (customerId) setCustomerId('');
+                }}
                 className="input"
                 placeholder="Customer's full name"
               />
@@ -812,6 +870,19 @@ export default function NewReceipt() {
                 placeholder="e.g. 080..."
               />
             </Field>
+
+            <div className="sm:col-span-2 flex items-center gap-2 text-sm text-stone-700">
+              <input
+                id="save-as-customer"
+                type="checkbox"
+                checked={saveAsCustomer}
+                disabled={Boolean(customerId)}
+                onChange={(e) => setSaveAsCustomer(e.target.checked)}
+              />
+              <label htmlFor="save-as-customer">
+                Save this buyer to the customer directory
+              </label>
+            </div>
 
             <Field label="Payment method">
               <select

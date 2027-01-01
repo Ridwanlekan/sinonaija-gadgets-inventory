@@ -11,6 +11,12 @@
 3. Duplicates are merged by serial/IMEI (`sold` wins); existing units are skipped by `import_key`.
 4. Verify counts on `/inventory` and `/inventory/catalogue` after import.
 
+## Managing customers
+1. Add profiles on `/customers` or tick **Save this buyer to the customer directory** when creating a receipt.
+2. Select a saved customer on `/receipts/new` to pre-fill the name and phone and link the receipt to their profile.
+3. Open `/customers/[id]` to edit contact details and review purchase history (legacy receipts match by phone or exact name).
+4. Receipts keep their original `customer_name` snapshot, so deleting or renaming a customer never alters past receipts.
+
 ## Selling a unit
 1. On `/receipts/new`, pick an available inventory unit.
 2. The unit price pre-fills from `actual_selling_price_naira` (or the quoted `selling_price_naira`) — edit it to the negotiated price.
