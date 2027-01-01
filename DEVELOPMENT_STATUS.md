@@ -29,6 +29,10 @@ Unified summary of completed work and the remaining roadmap, combining earlier p
   - Single-unit and bulk stock entry, manual "mark sold", and inventory-manager access for admins/business managers (read access for sales staff).
   - Excel import for the legacy `gadget_inventory_admin.xlsx` workbook with sheet selection, header matching, duplicate merging by serial/IMEI, existing-record skipping, automatic batch and catalogue product creation.
   - Inventory selection in receipt creation pre-fills line items and marks linked units sold when the receipt is saved.
+- Customer management (`/customers`, `/customers/[id]`):
+  - Customer profiles with contact details, notes, search and paid lifetime value.
+  - Receipts link to `customers.customer_id` while keeping `customer_name` as a historical snapshot; legacy receipts also match by phone or exact name for purchase history.
+  - Customer picker and "save buyer to directory" option in receipt creation; role-based RLS (business users read/create, creators/managers edit, managers delete).
 
 ### Operational
 - Initial Supabase project setup and admin account creation process documented in `README.md`.
@@ -44,7 +48,7 @@ Remaining roadmap, in recommended order:
 | Stage | Development | Key features |
 | --- | --- | --- |
 | 1 | Product catalogue & inventory | Completed — see section 1. |
-| 2 | Customer management | Customer profiles, contact details and purchase history. |
+| 2 | Customer management | Completed — see section 1. |
 | 3 | Sales & profit management | Calculate gross profit, expenses and net profit per transaction. |
 | 4 | Expense management | Track shipping, customs, logistics and operational expenses. |
 | 5 | Business reports | Daily, weekly and monthly sales, revenue and profitability reports. |
@@ -56,6 +60,5 @@ Remaining roadmap, in recommended order:
 ### Additional gaps noted in the codebase
 - Receipt edit/voiding workflow.
 - WhatsApp/receipt sharing.
-- Customer directory.
 - Analytics.
 - Review RLS policies with separate admin and staff accounts before live customer data.
