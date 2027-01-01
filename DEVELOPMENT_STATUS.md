@@ -1,6 +1,6 @@
 # Sino Naija Gadgets — Development Status
 
-_Last updated: 2026-12-31_
+_Last updated: 2027-01-01_
 
 Unified summary of completed work and the remaining roadmap, combining earlier planning notes with the current codebase.
 
@@ -33,6 +33,9 @@ Unified summary of completed work and the remaining roadmap, combining earlier p
   - Customer profiles with contact details, notes, search and paid lifetime value.
   - Receipts link to `customers.customer_id` while keeping `customer_name` as a historical snapshot; legacy receipts also match by phone or exact name for purchase history.
   - Customer picker and "save buyer to directory" option in receipt creation; role-based RLS (business users read/create, creators/managers edit, managers delete).
+- Sales & profit management (`/sales`):
+  - Revenue, landed cost of goods sold, gross profit, gross margin, paid sales and outstanding totals per receipt and in aggregate, with search/status/date filters and CSV export.
+  - Flags receipts whose line quantities exceed linked inventory units so understated costs are visible; manager-only view (`admin`, `business_manager`). Net profit after expenses is deferred to Stage 4.
 
 ### Operational
 - Initial Supabase project setup and admin account creation process documented in `README.md`.
@@ -49,7 +52,7 @@ Remaining roadmap, in recommended order:
 | --- | --- | --- |
 | 1 | Product catalogue & inventory | Completed — see section 1. |
 | 2 | Customer management | Completed — see section 1. |
-| 3 | Sales & profit management | Calculate gross profit, expenses and net profit per transaction. |
+| 3 | Sales & profit management | Completed — gross profit and margin per transaction; net profit after expense allocation in Stage 4. |
 | 4 | Expense management | Track shipping, customs, logistics and operational expenses. |
 | 5 | Business reports | Daily, weekly and monthly sales, revenue and profitability reports. |
 | 6 | User management | Administrator and Business Manager access, permissions and account management (including an in-app staff invitation/admin screen). |
