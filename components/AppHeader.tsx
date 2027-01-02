@@ -12,6 +12,7 @@ const links = [
   { href: '/customers', label: 'Customers' },
   { href: '/sales', label: 'Sales & profit' },
   { href: '/expenses', label: 'Expenses' },
+  { href: '/reports', label: 'Reports' },
 ];
 
 export default function AppHeader() {
