@@ -35,7 +35,11 @@ Unified summary of completed work and the remaining roadmap, combining earlier p
   - Customer picker and "save buyer to directory" option in receipt creation; role-based RLS (business users read/create, creators/managers edit, managers delete).
 - Sales & profit management (`/sales`):
   - Revenue, landed cost of goods sold, gross profit, gross margin, paid sales and outstanding totals per receipt and in aggregate, with search/status/date filters and CSV export.
-  - Flags receipts whose line quantities exceed linked inventory units so understated costs are visible; manager-only view (`admin`, `business_manager`). Net profit after expenses is deferred to Stage 4.
+  - Flags receipts whose line quantities exceed linked inventory units so understated costs are visible; manager-only view (`admin`, `business_manager`). Net profit deducts Stage 4 period overhead only; capitalised unit costs already sit in landed cost of goods sold.
+- Expense management (`/expenses`):
+  - Manager-only expense records with date, `allocation_type` (`inventory_unit` or `period`), category, description, amount, vendor, payment method and notes.
+  - Unit-specific repairs, component replacements, accessories and unit logistics capitalise into `inventory_items.direct_cost_naira` via `expense_allocations` and trigger-maintained landed cost; salary, rent and other overhead reduce net profit once by date period.
+  - Sheet paste import with IMEI/Product ID/serial resolution and unmatched-ID warnings, search/category/date/treatment filters, pagination, CSV export, and RLS restricted to `admin`/`business_manager`.
 - Paginated tables and filtered CSV exports:
   - Shared pagination controls (10/20/50/100 rows per page, page numbers, Prev/Next, first/last, `Page X of Y`, row range) on `/inventory`, `/receipts/history`, `/customers` and `/sales`.
   - Filters reset to page 1; CSV export downloads all rows matching the filters, not just the visible page.
@@ -56,7 +60,7 @@ Remaining roadmap, in recommended order:
 | 1 | Product catalogue & inventory | Completed — see section 1. |
 | 2 | Customer management | Completed — see section 1. |
 | 3 | Sales & profit management | Completed — gross profit and margin per transaction; net profit after expense allocation in Stage 4. |
-| 4 | Expense management | Track shipping, customs, logistics and operational expenses. |
+| 4 | Expense management | Completed — unit-cost capitalisation and period overhead — see section 1. |
 | 5 | Business reports | Daily, weekly and monthly sales, revenue and profitability reports. |
 | 6 | User management | Administrator and Business Manager access, permissions and account management (including an in-app staff invitation/admin screen). |
 | 7 | Audit trail | Track who creates receipts, changes records and performs important operations. |
