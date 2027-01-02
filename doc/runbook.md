@@ -34,6 +34,12 @@
 3. Period overhead is deducted once from net profit for the selected date range; unit-specific expenses are already included in the sold unit's cost of goods sold, so they are never deducted twice.
 4. If a receipt shows an amber **Cost coverage** badge or a banner about uncosted lines, link the sold inventory units on `/receipts/new` so landed costs are included.
 
+## Reviewing business reports
+1. Sign in as an `admin` or `business_manager` and open `/reports`.
+2. Choose **Daily**, **Weekly** or **Monthly**, pick a containing date, and use **Previous**/**Next**/**Current** to move between periods.
+3. Compare revenue and net profit against the previous equivalent period, review the trend chart, paginated period breakdown and top line items.
+4. Use **Export CSV** for the full selected period (period breakdown, total row and top line items); capitalised unit costs are included in COGS and period overhead is matched by expense date.
+
 ## Selling a unit
 1. On `/receipts/new`, pick an available inventory unit.
 2. The unit price pre-fills from `actual_selling_price_naira` (or the quoted `selling_price_naira`) — edit it to the negotiated price.

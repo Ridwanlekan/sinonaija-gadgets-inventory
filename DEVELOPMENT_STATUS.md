@@ -40,8 +40,11 @@ Unified summary of completed work and the remaining roadmap, combining earlier p
   - Manager-only expense records with date, `allocation_type` (`inventory_unit` or `period`), category, description, amount, vendor, payment method and notes.
   - Unit-specific repairs, component replacements, accessories and unit logistics capitalise into `inventory_items.direct_cost_naira` via `expense_allocations` and trigger-maintained landed cost; salary, rent and other overhead reduce net profit once by date period.
   - Sheet paste import with IMEI/Product ID/serial resolution and unmatched-ID warnings, search/category/date/treatment filters, pagination, CSV export, and RLS restricted to `admin`/`business_manager`.
+- Business reports (`/reports`):
+  - Manager-only daily, weekly and monthly revenue, landed cost, gross profit, period overhead, net profit and margin reports with period navigation and previous-period comparison.
+  - Revenue/net profit trend chart, paginated period breakdown, top selling receipt line items and full-period CSV export.
 - Paginated tables and filtered CSV exports:
-  - Shared pagination controls (10/20/50/100 rows per page, page numbers, Prev/Next, first/last, `Page X of Y`, row range) on `/inventory`, `/receipts/history`, `/customers` and `/sales`.
+  - Shared pagination controls (10/20/50/100 rows per page, page numbers, Prev/Next, first/last, `Page X of Y`, row range) on `/inventory`, `/receipts/history`, `/customers`, `/sales` and `/reports`.
   - Filters reset to page 1; CSV export downloads all rows matching the filters, not just the visible page.
 
 ### Operational
@@ -61,7 +64,7 @@ Remaining roadmap, in recommended order:
 | 2 | Customer management | Completed — see section 1. |
 | 3 | Sales & profit management | Completed — gross profit and margin per transaction; net profit after expense allocation in Stage 4. |
 | 4 | Expense management | Completed — unit-cost capitalisation and period overhead — see section 1. |
-| 5 | Business reports | Daily, weekly and monthly sales, revenue and profitability reports. |
+| 5 | Business reports | Completed — daily, weekly and monthly profitability reports — see section 1. |
 | 6 | User management | Administrator and Business Manager access, permissions and account management (including an in-app staff invitation/admin screen). |
 | 7 | Audit trail | Track who creates receipts, changes records and performs important operations. |
 | 8 | Security testing | Test access restrictions, database security and separate admin/staff user accounts. |
