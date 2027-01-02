@@ -7,11 +7,12 @@ import { supabase } from '@/lib/supabase';
 import { getSessionUser } from '@/lib/session';
 import { useInventoryUser } from '@/lib/useInventoryUser';
 import { useTablePagination } from '@/lib/useTablePagination';
+import { downloadCsv } from '@/lib/csv';
 import { dateLabel, naira } from '@/lib/inventory';
+import { calculateNetProfit, type ExpenseRow } from '@/lib/expenses';
 import {
   calculateTransactionProfits,
-  profitCsv,
-  summarizeProfit,
+  profitCsvRows,
   type SalesCostUnit,
   type SalesReceiptLine,
   type SalesReceiptRow,
@@ -27,6 +28,8 @@ export default function SalesProfitPage() {
   const [receipts, setReceipts] = useState<SalesReceiptRow[]>([]);
   const [lines, setLines] = useState<SalesReceiptLine[]>([]);
   const [units, setUnits] = useState<SalesCostUnit[]>([]);
+  const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
+  const [expenseError, setExpenseError] = useState('');
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -50,21 +53,23 @@ export default function SalesProfitPage() {
     setLoading(true);
     setError('');
 
-    const [receiptResult, lineResult, unitResult] = await Promise.all([
-      supabase
-        .from('receipts')
-        .select(
-          'id, receipt_no, customer_name, total_amount, payment_status, created_at'
-        )
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('receipt_items')
-        .select('id, receipt_id, quantity, line_total'),
-      supabase
-        .from('inventory_items')
-        .select('id, receipt_id, total_cost_naira')
-        .not('receipt_id', 'is', null),
-    ]);
+    const [receiptResult, lineResult, unitResult, expenseResult] =
+      await Promise.all([
+        supabase
+          .from('receipts')
+          .select(
+            'id, receipt_no, customer_name, total_amount, payment_status, created_at'
+          )
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('receipt_items')
+          .select('id, receipt_id, quantity, line_total'),
+        supabase
+          .from('inventory_items')
+          .select('id, receipt_id, total_cost_naira')
+          .not('receipt_id', 'is', null),
+        supabase.from('expenses').select('*'),
+      ]);
 
     const loadError =
       receiptResult.error || lineResult.error || unitResult.error;
@@ -78,6 +83,14 @@ export default function SalesProfitPage() {
       setReceipts((receiptResult.data ?? []) as SalesReceiptRow[]);
       setLines((lineResult.data ?? []) as SalesReceiptLine[]);
       setUnits((unitResult.data ?? []) as SalesCostUnit[]);
+    }
+
+    if (expenseResult.error) {
+      setExpenses([]);
+      setExpenseError(expenseResult.error.message);
+    } else {
+      setExpenses((expenseResult.data ?? []) as ExpenseRow[]);
+      setExpenseError('');
     }
 
     setLoading(false);
@@ -120,7 +133,11 @@ export default function SalesProfitPage() {
     `${search}|${statusFilter}|${startDate}|${endDate}`
   );
 
-  const summary = useMemo(() => summarizeProfit(filtered), [filtered]);
+  const impact = useMemo(
+    () => calculateNetProfit(filtered, expenses, startDate, endDate),
+    [filtered, expenses, startDate, endDate]
+  );
+  const summary = impact.gross;
 
   function clearFilters() {
     setSearch('');
@@ -130,16 +147,14 @@ export default function SalesProfitPage() {
   }
 
   function exportCsv() {
-    const csv = profitCsv(filtered);
-    const blob = new Blob([`\uFEFF${csv}`], {
-      type: 'text/csv;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `sales-profit-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const rows: (string | number)[][] = [
+      ...profitCsvRows(filtered),
+      [],
+      ['Period overhead expenses (NGN)', impact.periodExpenses.toFixed(2)],
+      ['Net profit after expenses (NGN)', impact.netProfit.toFixed(2)],
+      ['Net margin (%)', impact.netMarginPercent.toFixed(2)],
+    ];
+    downloadCsv(`sales-profit-${new Date().toISOString().slice(0, 10)}.csv`, rows);
   }
 
   if (userLoading) {
@@ -182,8 +197,8 @@ export default function SalesProfitPage() {
               Sales &amp; profit
             </h1>
             <p className="text-sm text-stone-500 mt-2">
-              Revenue, landed cost and gross profit per receipt, before
-              expenses.
+              Revenue, landed cost, gross profit and net profit after expenses
+              per receipt and period.
             </p>
           </div>
 
@@ -211,6 +226,14 @@ export default function SalesProfitPage() {
           </div>
         )}
 
+        {expenseError && (
+          <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 mb-5 text-sm">
+            Expenses could not be loaded ({expenseError}). Apply
+            `supabase/migrations/0003_expense_management.sql` and check manager
+            permissions; period overhead is excluded until loaded.
+          </div>
+        )}
+
         {summary.uncostedTransactions > 0 && (
           <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 mb-5 text-sm">
             {summary.uncostedTransactions} receipt(s) have line items without
@@ -219,7 +242,7 @@ export default function SalesProfitPage() {
           </div>
         )}
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-7">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-7">
           <Stat
             title="Revenue"
             value={naira(summary.revenue)}
@@ -239,6 +262,16 @@ export default function SalesProfitPage() {
             title="Gross margin"
             value={`${summary.marginPercent.toFixed(1)}%`}
             hint="Gross profit as a share of revenue"
+          />
+          <Stat
+            title="Period overhead"
+            value={naira(impact.periodExpenses)}
+            hint="Salary, rent and other overhead in this date range"
+          />
+          <Stat
+            title="Net profit (after overhead)"
+            value={naira(impact.netProfit)}
+            hint={`${impact.netMarginPercent.toFixed(1)}% net margin`}
           />
           <Stat
             title="Paid sales"
@@ -372,9 +405,9 @@ export default function SalesProfitPage() {
         </section>
 
         <p className="text-xs text-stone-400 mt-6">
-          Net profit after expenses will be available once expense tracking is
-          added. Cost is calculated from landed costs on inventory units linked
-          to each receipt.
+          Cost of goods sold includes landed costs and capitalised unit repairs,
+          replacements and accessories. Net profit deducts period overhead
+          expenses in the selected date range.
         </p>
       </div>
     </main>

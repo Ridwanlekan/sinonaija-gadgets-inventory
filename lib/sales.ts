@@ -147,28 +147,24 @@ export function summarizeProfit(
   return summary;
 }
 
-export function profitCsv(transactions: TransactionProfit[]): string {
-  const header = [
-    'Receipt',
-    'Date',
-    'Customer',
-    'Payment status',
-    'Revenue (NGN)',
-    'Cost of goods sold (NGN)',
-    'Gross profit (NGN)',
-    'Margin (%)',
-    'Linked units',
-    'Line quantity',
-    'Uncosted lines',
-  ];
-
-  const escape = (value: string | number) => {
-    const text = String(value);
-    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  };
-
-  const rows = transactions.map((transaction) =>
+export function profitCsvRows(
+  transactions: TransactionProfit[]
+): (string | number)[][] {
+  return [
     [
+      'Receipt',
+      'Date',
+      'Customer',
+      'Payment status',
+      'Revenue (NGN)',
+      'Cost of goods sold (NGN)',
+      'Gross profit (NGN)',
+      'Margin (%)',
+      'Linked units',
+      'Line quantity',
+      'Uncosted lines',
+    ],
+    ...transactions.map((transaction) => [
       transaction.receipt_no,
       transaction.created_at.slice(0, 10),
       transaction.customer_name,
@@ -180,10 +176,21 @@ export function profitCsv(transactions: TransactionProfit[]): string {
       transaction.linkedUnits,
       transaction.lineQuantity,
       transaction.uncostedLines ? 'yes' : 'no',
-    ]
-      .map(escape)
-      .join(',')
-  );
+    ]),
+  ];
+}
 
-  return [header.map(escape).join(','), ...rows].join('\r\n');
+export function profitCsv(transactions: TransactionProfit[]): string {
+  return profitCsvRows(transactions)
+    .map((row) =>
+      row
+        .map((value) => {
+          const text = String(value);
+          return /[",\r\n]/.test(text)
+            ? `"${text.replace(/"/g, '""')}"`
+            : text;
+        })
+        .join(',')
+    )
+    .join('\r\n');
 }

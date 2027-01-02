@@ -21,11 +21,18 @@
 3. Open `/customers/[id]` to edit contact details and review purchase history (legacy receipts match by phone or exact name).
 4. Receipts keep their original `customer_name` snapshot, so deleting or renaming a customer never alters past receipts.
 
+## Recording expenses
+1. Sign in as an `admin` or `business_manager` and open `/expenses`.
+2. For unit-specific costs (screen, keyboard, motherboard, battery replacement, bundled charger or unit logistics), click **+ Add expense**, set **Capitalised to inventory unit**, enter the IMEI(s), Product ID, serial or item code, and confirm the split amounts sum to the expense total.
+3. For general business costs (salary, rent, utilities, marketing, admin), set **Period overhead**; no unit identifiers are needed.
+4. To import a batch, click **Paste from sheet** and paste Date, IME(s)/Product ID, Device Description and Amount columns (with or without S/N). Resolve any unmatched identifiers before importing; rows with `-` and no identifier import as period overhead unless the description names a device part or accessory, which is held for manual unit linking.
+5. Filter by search, cost treatment, category and date range; use **Export CSV** for all matching rows. Shipping, customs and logistics already included in inventory landed costs should not be entered again.
+
 ## Reviewing sales & profit
 1. Sign in as an `admin` or `business_manager` and open `/sales`.
-2. Review revenue, landed cost of goods sold, gross profit and margin for the filtered receipts; export the view with **Export CSV**.
-3. If a receipt shows an amber **Cost coverage** badge or a banner about uncosted lines, link the sold inventory units on `/receipts/new` so landed costs are included.
-4. Net profit after expenses will be added with expense tracking in Stage 4.
+2. Review revenue, landed cost of goods sold (including capitalised unit expenses), gross profit, period overhead, net profit and margins; export the view with **Export CSV**.
+3. Period overhead is deducted once from net profit for the selected date range; unit-specific expenses are already included in the sold unit's cost of goods sold, so they are never deducted twice.
+4. If a receipt shows an amber **Cost coverage** badge or a banner about uncosted lines, link the sold inventory units on `/receipts/new` so landed costs are included.
 
 ## Selling a unit
 1. On `/receipts/new`, pick an available inventory unit.

@@ -134,3 +134,4 @@ describe('profitCsv', () => {
     expect(rows[1]).toContain('150000.00');
   });
 });
+

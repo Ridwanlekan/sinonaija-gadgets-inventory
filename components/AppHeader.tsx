@@ -11,6 +11,7 @@ const links = [
   { href: '/inventory/catalogue', label: 'Catalogue' },
   { href: '/customers', label: 'Customers' },
   { href: '/sales', label: 'Sales & profit' },
+  { href: '/expenses', label: 'Expenses' },
 ];
 
 export default function AppHeader() {
