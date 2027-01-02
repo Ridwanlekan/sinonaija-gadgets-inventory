@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AppHeader from '@/components/AppHeader';
+import Pagination from '@/components/Pagination';
 import { dateLabel, naira } from '@/lib/inventory';
 import {
   Customer,
@@ -14,6 +15,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useInventoryUser } from '@/lib/useInventoryUser';
 import { downloadCsv } from '@/lib/csv';
+import { useTablePagination } from '@/lib/useTablePagination';
 
 const emptyForm = {
   full_name: '',
@@ -92,6 +94,8 @@ export default function CustomersPage() {
       customerSearchText(customer).includes(term)
     );
   }, [customers, search]);
+
+  const pagination = useTablePagination(filtered, search);
 
   const totals = useMemo(() => {
     const summaries = Array.from(customerStats.values());
@@ -327,7 +331,7 @@ export default function CustomersPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((customer) => {
+                  {pagination.items.map((customer) => {
                     const stats = customerStats.get(customer.id);
                     return (
                       <tr
@@ -361,6 +365,19 @@ export default function CustomersPage() {
                 </tbody>
               </table>
             </div>
+          )}
+
+          {!loading && filtered.length > 0 && (
+            <Pagination
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              from={pagination.from}
+              to={pagination.to}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
           )}
         </div>
       </div>

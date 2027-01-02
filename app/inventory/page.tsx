@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AppHeader from '@/components/AppHeader';
+import Pagination from '@/components/Pagination';
 import {
   CATEGORIES,
   dateLabel,
@@ -15,6 +16,7 @@ import {
 import { downloadCsv } from '@/lib/csv';
 import { supabase } from '@/lib/supabase';
 import { useInventoryUser } from '@/lib/useInventoryUser';
+import { useTablePagination } from '@/lib/useTablePagination';
 
 export default function InventoryPage() {
   const user = useInventoryUser();
@@ -89,6 +91,11 @@ export default function InventoryPage() {
       return matchesSearch && matchesStatus && matchesCategory;
     });
   }, [items, search, statusFilter, categoryFilter]);
+
+  const pagination = useTablePagination(
+    filtered,
+    `${search}|${statusFilter}|${categoryFilter}`
+  );
 
   const stats = useMemo(() => {
     const count = (status: string) =>
@@ -401,7 +408,7 @@ export default function InventoryPage() {
                 </thead>
 
                 <tbody>
-                  {filtered.map((item) => (
+                  {pagination.items.map((item) => (
                     <tr
                       key={item.id}
                       className="border-t border-stone-100 align-top"
@@ -538,6 +545,19 @@ export default function InventoryPage() {
                 </tbody>
               </table>
             </div>
+          )}
+
+          {!loading && filtered.length > 0 && (
+            <Pagination
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              from={pagination.from}
+              to={pagination.to}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
           )}
         </section>
 

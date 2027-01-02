@@ -14,6 +14,7 @@ A Next.js + Supabase inventory management platform for Sino Naija Gadgets coveri
 - Product catalogue, one-record-per-unit inventory, bulk entry and legacy Excel import
 - Customer directory, contact details, receipt linkage and purchase history
 - Sales & profit report (`/sales`) with gross profit, margin, filters and CSV export (manager-only)
+- Paginated tables with selectable row counts (10/20/50/100), page navigation and full-filter CSV exports across inventory, receipts, customers and sales
 - Supabase Row Level Security policies and starter role model (`admin`, `business_manager`, `sales`)
 - Ordered SQL migrations, ESLint, Vitest unit tests, CI (workflow lint, ESLint, typecheck, tests, build), secret scanning, CodeQL, dependency review and Dependabot
 

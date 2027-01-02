@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AppHeader from '@/components/AppHeader';
+import Pagination from '@/components/Pagination';
 import { supabase } from '@/lib/supabase';
 import { getSessionUser } from '@/lib/session';
 import { useInventoryUser } from '@/lib/useInventoryUser';
+import { useTablePagination } from '@/lib/useTablePagination';
 import { dateLabel, naira } from '@/lib/inventory';
 import {
   calculateTransactionProfits,
@@ -112,6 +114,11 @@ export default function SalesProfitPage() {
       );
     });
   }, [transactions, search, statusFilter, startDate, endDate]);
+
+  const pagination = useTablePagination(
+    filtered,
+    `${search}|${statusFilter}|${startDate}|${endDate}`
+  );
 
   const summary = useMemo(() => summarizeProfit(filtered), [filtered]);
 
@@ -339,7 +346,7 @@ export default function SalesProfitPage() {
                 </thead>
 
                 <tbody>
-                  {filtered.map((transaction) => (
+                  {pagination.items.map((transaction) => (
                     <ProfitRow
                       key={transaction.id}
                       transaction={transaction}
@@ -348,6 +355,19 @@ export default function SalesProfitPage() {
                 </tbody>
               </table>
             </div>
+          )}
+
+          {!loading && filtered.length > 0 && (
+            <Pagination
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              from={pagination.from}
+              to={pagination.to}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
           )}
         </section>
 
