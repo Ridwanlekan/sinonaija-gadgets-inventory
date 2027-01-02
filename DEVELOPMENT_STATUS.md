@@ -1,6 +1,6 @@
 # Sino Naija Gadgets — Development Status
 
-_Last updated: 2027-01-01_
+_Last updated: 2027-01-02_
 
 Unified summary of completed work and the remaining roadmap, combining earlier planning notes with the current codebase.
 
@@ -36,6 +36,9 @@ Unified summary of completed work and the remaining roadmap, combining earlier p
 - Sales & profit management (`/sales`):
   - Revenue, landed cost of goods sold, gross profit, gross margin, paid sales and outstanding totals per receipt and in aggregate, with search/status/date filters and CSV export.
   - Flags receipts whose line quantities exceed linked inventory units so understated costs are visible; manager-only view (`admin`, `business_manager`). Net profit after expenses is deferred to Stage 4.
+- Paginated tables and filtered CSV exports:
+  - Shared pagination controls (10/20/50/100 rows per page, page numbers, Prev/Next, first/last, `Page X of Y`, row range) on `/inventory`, `/receipts/history`, `/customers` and `/sales`.
+  - Filters reset to page 1; CSV export downloads all rows matching the filters, not just the visible page.
 
 ### Operational
 - Initial Supabase project setup and admin account creation process documented in `README.md`.

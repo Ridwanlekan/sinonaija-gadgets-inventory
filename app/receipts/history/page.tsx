@@ -9,6 +9,8 @@ import { getSessionUser } from '@/lib/session';
 import { receiptPdfFilename } from '@/lib/inventory';
 import { downloadCsv } from '@/lib/csv';
 import AppHeader from '@/components/AppHeader';
+import Pagination from '@/components/Pagination';
+import { useTablePagination } from '@/lib/useTablePagination';
 import { jsPDF, GState } from 'jspdf';
 
 
@@ -227,6 +229,11 @@ export default function ReceiptHistory() {
       );
     });
   }, [receipts, search, statusFilter, startDate, endDate]);
+
+  const pagination = useTablePagination(
+    filteredReceipts,
+    `${search}|${statusFilter}|${startDate}|${endDate}`
+  );
 
   const totalSales = filteredReceipts.reduce(
     (sum, receipt) => sum + Number(receipt.total_amount),
@@ -721,7 +728,7 @@ export default function ReceiptHistory() {
                 </thead>
 
                 <tbody>
-                  {filteredReceipts.map((receipt) => (
+                  {pagination.items.map((receipt) => (
                     
                     <React.Fragment key={receipt.id}>
                       <tr
@@ -883,6 +890,19 @@ export default function ReceiptHistory() {
                 </tbody>
               </table>
             </div>
+          )}
+
+          {!loading && filteredReceipts.length > 0 && (
+            <Pagination
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              totalItems={pagination.totalItems}
+              totalPages={pagination.totalPages}
+              from={pagination.from}
+              to={pagination.to}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+            />
           )}
         </section>
 

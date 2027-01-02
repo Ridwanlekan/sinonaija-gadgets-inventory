@@ -5,6 +5,10 @@
 - Confirm `/inventory` shows expected stock counts and statuses.
 - Confirm PDF download from `/receipts/history` uses `<buyer-name>-<receipt-number>.pdf`.
 
+## Navigating large tables
+- `/inventory`, `/receipts/history`, `/customers` and `/sales` use client-side pagination: choose 10, 20, 50 or 100 rows per page, jump with Prev/Next, first/last or page numbers, and see the current range and page count (`Page X of Y`).
+- Filters reset you to page 1; **Export CSV** always downloads every row matching the current filters, not just the visible page.
+
 ## Importing legacy stock
 1. Go to `/inventory/import` as an `admin` or `business_manager`.
 2. Upload the `.xlsx` workbook, review the sheet selection and preview.
