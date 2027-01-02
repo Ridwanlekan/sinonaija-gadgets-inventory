@@ -13,6 +13,7 @@ import {
 } from '@/lib/customers';
 import { supabase } from '@/lib/supabase';
 import { useInventoryUser } from '@/lib/useInventoryUser';
+import { downloadCsv } from '@/lib/csv';
 
 const emptyForm = {
   full_name: '',
@@ -164,13 +165,31 @@ export default function CustomersPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowForm((v) => !v)}
-            className="rounded-lg bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold px-4 py-2 text-sm"
-          >
-            {showForm ? 'Close form' : '+ New customer'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                downloadCsv(`customers-${new Date().toISOString().slice(0, 10)}.csv`, [
+                  ['Name', 'Phone', 'Email', 'Address', 'Receipts', 'Paid lifetime value (NGN)', 'Last purchase', 'Notes'],
+                  ...filtered.map((c) => {
+                    const s = customerStats.get(c.id);
+                    return [c.full_name, c.phone ?? '', c.email ?? '', c.address ?? '', s?.receipt_count ?? 0, Number(s?.lifetime_spend || 0).toFixed(2), s?.last_purchase_at?.slice(0,10) ?? '', c.notes ?? ''];
+                  }),
+                ])
+              }
+              disabled={filtered.length === 0}
+              className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-50"
+            >
+              ↓ Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowForm((v) => !v)}
+              className="rounded-lg bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold px-4 py-2 text-sm"
+            >
+              {showForm ? 'Close form' : '+ New customer'}
+            </button>
+          </div>
         </div>
 
         {error && (

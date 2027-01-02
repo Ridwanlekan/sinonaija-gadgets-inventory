@@ -12,6 +12,7 @@ import {
   statusBadgeClass,
   statusLabel,
 } from '@/lib/inventory';
+import { downloadCsv } from '@/lib/csv';
 import { supabase } from '@/lib/supabase';
 import { useInventoryUser } from '@/lib/useInventoryUser';
 
@@ -178,6 +179,65 @@ export default function InventoryPage() {
     }
   }
 
+  function exportInventory() {
+    const suffix = [
+      statusFilter !== 'all' ? `status-${statusFilter}` : null,
+      categoryFilter !== 'all' ? `category-${categoryFilter}` : null,
+      search.trim() ? 'filtered' : null,
+    ]
+      .filter(Boolean)
+      .join('-');
+
+    downloadCsv(`inventory-${suffix || 'all'}-${new Date().toISOString().slice(0, 10)}.csv`, [
+      [
+        'Item code',
+        'Product',
+        'Brand',
+        'Model',
+        'Category',
+        'Status',
+        'Serial number',
+        'IMEI 1',
+        'IMEI 2',
+        'Colour',
+        'Condition',
+        'RAM (GB)',
+        'Storage (GB)',
+        'Shipment date',
+        'Landed cost (NGN)',
+        'Selling price (NGN)',
+        'Actual selling price (NGN)',
+        'Profit (NGN)',
+        'Sold date',
+        'Buyer location',
+        'Notes',
+      ],
+      ...filtered.map((item) => [
+        item.item_code,
+        item.product_name,
+        item.brand ?? '',
+        item.model_name ?? '',
+        item.category,
+        statusLabel(item.status),
+        item.serial_number ?? '',
+        item.imei_1 ?? '',
+        item.imei_2 ?? '',
+        item.color ?? '',
+        item.condition ?? '',
+        item.ram_gb ?? '',
+        item.storage_gb ?? '',
+        item.shipment_date ?? '',
+        Number(item.total_cost_naira || 0).toFixed(2),
+        item.selling_price_naira ?? '',
+        item.actual_selling_price_naira ?? '',
+        Number(item.profit_naira || 0).toFixed(2),
+        item.sold_date ?? '',
+        item.buyer_location ?? '',
+        item.notes ?? '',
+      ]),
+    ]);
+  }
+
   return (
     <main className="min-h-screen">
       <AppHeader />
@@ -199,6 +259,13 @@ export default function InventoryPage() {
               className="border border-stone-300 bg-white rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-50"
             >
               {loading ? 'Refreshing...' : '↻ Refresh'}
+            </button>
+            <button
+              onClick={exportInventory}
+              disabled={filtered.length === 0}
+              className="border border-stone-300 bg-white rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-50"
+            >
+              ↓ Export CSV
             </button>
 
             {user.canManage && (

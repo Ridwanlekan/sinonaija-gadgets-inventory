@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { getSessionUser } from '@/lib/session';
 import { receiptPdfFilename } from '@/lib/inventory';
+import { downloadCsv } from '@/lib/csv';
 import AppHeader from '@/components/AppHeader';
 import { jsPDF, GState } from 'jspdf';
 
@@ -286,6 +287,22 @@ export default function ReceiptHistory() {
     setEndDate('');
   }
 
+  function exportReceipts() {
+    downloadCsv(`receipts-${new Date().toISOString().slice(0, 10)}.csv`, [
+      ['Receipt no.', 'Date', 'Customer', 'Phone', 'Payment method', 'Payment status', 'Total (NGN)', 'Notes'],
+      ...filteredReceipts.map((r) => [
+        r.receipt_no,
+        new Date(r.created_at).toISOString().slice(0, 10),
+        r.customer_name,
+        r.customer_phone ?? '',
+        r.payment_method,
+        r.payment_status,
+        Number(r.total_amount || 0).toFixed(2),
+        r.notes ?? '',
+      ]),
+    ]);
+  }
+
 
   async function downloadReceipt(receipt: Receipt) {
     if (!supabase) {
@@ -554,6 +571,13 @@ export default function ReceiptHistory() {
               className="border border-stone-300 bg-white rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-50"
             >
               {loading ? 'Refreshing...' : '↻ Refresh'}
+            </button>
+            <button
+              onClick={exportReceipts}
+              disabled={filteredReceipts.length === 0}
+              className="border border-stone-300 bg-white rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-50"
+            >
+              ↓ Export CSV
             </button>
 
             <Link
